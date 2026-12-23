@@ -124,7 +124,7 @@ async def admin_paid_consultations_settings(call: CallbackQuery):
         else:
             text = "📋 Список консультаций:\n\n"
             for idx, con in enumerate(paid_consultations, 1):
-                text += (f"{idx}. {con.name} — {con.price} ₽\n{con.description}\n\n")
+                text += f"{idx}. {con.name} — {con.price} ₽\n{con.description[:50]}...\n\n"
         kb.add(InlineKeyboardButton("➕ Добавить", callback_data="create_service"),
                InlineKeyboardButton("🔗️ Ссылка для спец. предложения", callback_data="admin_get_exclusive_link"),
                InlineKeyboardButton("🗑️ Удалить", callback_data="admin_delete_service"))
