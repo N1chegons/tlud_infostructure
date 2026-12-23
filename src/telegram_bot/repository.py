@@ -4,6 +4,7 @@ import re
 from sqlalchemy import insert, select, update, delete, and_, func
 from sqlalchemy.orm import joinedload
 
+from src.config import settings
 from src.db import async_session
 from src.logger_config import setup_logger
 from src.payments.models import Payment, PaymentStatus
@@ -372,11 +373,11 @@ class PromocodeRepository:
         async with async_session() as session:
             logger.debug(f"Создание ссылки для услуги {service_id}")
 
-            code = f"https://t.me/psylogic_cifr_bot?start=promo_by_{service_id}"
-            stmt = insert(Promocode).values(code=code, service_id=service_id)
+            link = f"{settings.BOT_LINK}?start=promo_by_{service_id}"
+            stmt = insert(Promocode).values(link=link, code=f"promo_by_{service_id}", service_id=service_id)
             await session.execute(stmt)
             await session.commit()
-            return code
+            return link
 
 class SupportRepository:
     @classmethod

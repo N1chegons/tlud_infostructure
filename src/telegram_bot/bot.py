@@ -124,7 +124,7 @@ async def admin_paid_consultations_settings(call: CallbackQuery):
         else:
             text = "📋 Список консультаций:\n\n"
             for idx, con in enumerate(paid_consultations, 1):
-                text += f"{idx}. {con.name} — {con.price} ₽\n{con.description[:50] if con.description else con.description}...\n\n"
+                text += f"{idx}. {con.name} — {con.price} ₽\n{con.description[:50] if con.description else 'Описание отсутствует'}...\n\n"
         kb.add(InlineKeyboardButton("➕ Добавить", callback_data="create_service"),
                InlineKeyboardButton("🔗️ Ссылка для спец. предложения", callback_data="admin_get_exclusive_link"),
                InlineKeyboardButton("🗑️ Удалить", callback_data="admin_delete_service"))
@@ -133,8 +133,7 @@ async def admin_paid_consultations_settings(call: CallbackQuery):
     except Exception as e:
         if "Error code: 400" in str(e): pass
         logger.error(f"Ошибка у админа {user_id}: {str(e)}")
-        await bot.send_message(chat_id=call.message.chat.id, text="❌ Произошла ошибка")
-
+        await bot.answer_callback_query(call.id, text="❌ Ошибка", show_alert=True)
 
 @bot.callback_query_handler(func=lambda call: call.data == "admin_view_consultations")
 async def admin_view_consultations(call: CallbackQuery):
@@ -305,7 +304,7 @@ async def admin_delete_service_confirm(call: CallbackQuery):
         if not links:
             link = await PromocodeRepository.create_exclusive_link(service_id)
         else:
-            link = links.code
+            link = links.link
         kb.row(InlineKeyboardButton("🔙 Назад", callback_data="admin_get_exclusive_link"))
         await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id, text=f"✅ Ссылка для услуги получена:\n\n{link}", reply_markup=kb)
     except Exception as e:

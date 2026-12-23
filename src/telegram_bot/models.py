@@ -92,6 +92,7 @@ class Promocode(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str]
+    link: Mapped[str]
     service_id: Mapped[int] = mapped_column(ForeignKey("services.id"), nullable=True)
 
     created_at: Mapped[datetime.datetime] = mapped_column(

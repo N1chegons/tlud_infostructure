@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     YOOKASSA_SHOP_ID: int
     YOOKASSA_SEKRET_KEY: str
 
+    BOT_LINK: str
+
     @property
     def DB_URL(self):
         return f"postgresql+asyncpg://{self.DB_USER}:{self.DB_PASS}@{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}"
