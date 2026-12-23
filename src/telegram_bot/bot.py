@@ -126,8 +126,9 @@ async def admin_paid_consultations_settings(call: CallbackQuery):
             for idx, con in enumerate(paid_consultations, 1):
                 text += (f"{idx}. {con.name} — {con.price} ₽\n{con.description}\n\n")
         kb.add(InlineKeyboardButton("➕ Добавить", callback_data="create_service"),
-               InlineKeyboardButton("🔙 Назад", callback_data="admin_back"),
+               InlineKeyboardButton("🔗️ Ссылка для спец. предложения", callback_data="admin_get_exclusive_link"),
                InlineKeyboardButton("🗑️ Удалить", callback_data="admin_delete_service"))
+        kb.add(InlineKeyboardButton("🔙 Назад", callback_data="admin_back"))
         await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id, text=text, reply_markup=kb)
     except Exception as e:
         if "Error code: 400" in str(e): pass
@@ -271,6 +272,28 @@ async def admin_delete_service_confirm(call: CallbackQuery):
         logger.error(f"Ошибка при удалении: {e}")
         await bot.answer_callback_query(call.id, text="❌ Ошибка", show_alert=True)
 
+
+@bot.callback_query_handler(func=lambda call: call.data == "admin_get_exclusive_link")
+async def admin_get_exclusive_link_list(call: CallbackQuery):
+    user_id = call.from_user.id
+    exclusive_services = await ServiceRepository.get_services_exclusive_list()
+    if not exclusive_services:
+        await bot.answer_callback_query(call.id, text="😕 Нет специальных услуг для получение ссылки", show_alert=True)
+        return
+    text = "🔗 Выберите специальную услугу для получения ссылки:\n\n"
+    for idx, service in enumerate(exclusive_services, 1):
+        text += f"{idx}. {service.name} — {service.price} ₽\n"
+    text += "\nВыберите номер:"
+    kb = InlineKeyboardMarkup()
+    row = []
+    for idx, service in enumerate(exclusive_services, 1):
+        row.append(InlineKeyboardButton(str(idx), callback_data=f"admin_delete_service_{service.id}"))
+        if len(row) == 5:
+            kb.row(*row)
+            row = []
+    if row: kb.row(*row)
+    kb.row(InlineKeyboardButton("🔙 Назад", callback_data="admin_paid_consultations_settings"))
+    await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id, text=text, reply_markup=kb)
 
 @bot.callback_query_handler(func=lambda call: call.data == "confirm_create_service")
 async def confirm_create_service(call: CallbackQuery):
