@@ -418,7 +418,7 @@ async def view_profile(call: CallbackQuery):
             return
         kb.add(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
         await bot.edit_message_text(
-            text=f"👤 Мой профиль\n\n🪪 Имя: {user.username}\n📅 Дата рождения: {user.date_of_birth}\n📱 Контакт: @{user.phone_number}",
+            text=f"👤 Мой профиль\n\n🪪 Имя: {user.username}\n📅 Дата рождения: {user.date_of_birth}\n📱 Контакт: {Validation.format_phone_or_username(user.phone_number)}",
             chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=kb
         )
     except Exception as e:
