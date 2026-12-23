@@ -217,6 +217,7 @@ async def create_service(call: CallbackQuery):
         kb.row(InlineKeyboardButton("📌 Обычная", callback_data="service_type_normal"),
                InlineKeyboardButton("🧭 Спец. предложение", callback_data="service_type_exclusive"),
         InlineKeyboardButton("🎯 Донат", callback_data="service_type_donat"))
+        kb.add(InlineKeyboardButton("🔙 Назад", callback_data="admin_paid_consultations_settings"))
         await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id,
                                     text="✏️ Выберите тип продукта или услуги:", reply_markup=kb)
     except Exception as e:
