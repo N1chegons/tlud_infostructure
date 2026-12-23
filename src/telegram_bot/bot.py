@@ -29,17 +29,21 @@ def get_admins_keyboard():
     kb.row(InlineKeyboardButton("📋 Посмотреть записи", callback_data="admin_view_consultations"))
     kb.row(InlineKeyboardButton("⚙️ Настройки консультаций", callback_data="admin_paid_consultations_settings"))
     kb.row(InlineKeyboardButton("📊 Статистика", callback_data="admin_stats"))
-    kb.row(InlineKeyboardButton("🆘 Обращения в поддержку", callback_data="admin_view_support"))
     return kb
 
 async def show_start_menu(user: User, chat_id: int, message_id: int = None):
     keyboard = InlineKeyboardMarkup()
-    keyboard.row(InlineKeyboardButton(text="👤 Профиль", callback_data="profile"))
-    keyboard.row(InlineKeyboardButton(text="📋 Мои консультации", callback_data="my_consultations"))
-    keyboard.row(InlineKeyboardButton(text="✍️ Записаться", callback_data="book"))
-    keyboard.row(InlineKeyboardButton(text="🆘 Поддержка", callback_data="support"))
+    keyboard.row(InlineKeyboardButton(text="🛍 Продукты и услуги", callback_data="book"))
+    keyboard.row(InlineKeyboardButton(text="📋 Мои заказы", callback_data="my_consultations"))
+    keyboard.row(InlineKeyboardButton(text="👤 Мой Профиль", callback_data="profile"))
+    keyboard.row(InlineKeyboardButton(text="💬 Связаться с Людмилой", url="https://t.me/mila8337"))
 
-    text = f"Привет, {user.username}!\nТы уже зарегистрирован, выбери действие ниже 👇"
+    text = (f"Привет!❤️ Я Людмила Арчекова.\n\n"
+            f"Рада приветствовать тебя в моём пространстве самопознания и осознанной жизни!\n\n"
+            f"Здесь собраны мои продукты, услуги и женские проекты, которые помогут тебе лучше понять себя, раскрыть свои сильные стороны и увереннее двигаться к своим целям.\n\n"
+            f"Я верю, что в любом возрасте можно начать создавать жизнь, которая действительно нравится.\n\n"
+            f"✨ Никогда не поздно снова выбрать себя!\n\n"
+            f"Выбирай то, что тебе интересно, в меню ниже. 👇")
 
     if message_id:
         await bot.edit_message_text(text=text, chat_id=chat_id, message_id=message_id, reply_markup=keyboard)
@@ -439,9 +443,9 @@ async def view_my_consultation(call: CallbackQuery):
         kb.add(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
         consultations = await ConsultationRepository.get_consultation_list_by_user(user.id)
         if not consultations:
-            text = "📭 У вас пока нет записей."
+            text = "📭 У вас пока нет заказов."
         else:
-            text = "📋 Мои записи:\n\n"
+            text = "📋 Мои заказы:\n\n"
             for idx, row in enumerate(consultations, 1):
                 viewed_emoji = "⏳ - В процессе..." if not row.is_viewed else "✅ - Пройдена"
                 created_date = row.created_at.strftime("%d.%m.%Y") if row.created_at else "—"
@@ -463,7 +467,7 @@ async def view_paid_consultation(call: CallbackQuery):
         if not paid_consultations:
             text = "😕 Платных консультаций пока нет."
         else:
-            text = "💳 Выберите консультацию:\n\n"
+            text = "💳 Выберите продукт или услугу:\n\n"
             for con in paid_consultations:
                 kb.row(InlineKeyboardButton(f"💬 {con.name}", callback_data=f"consult_{con.id}"))
         kb.row(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
@@ -693,7 +697,7 @@ async def handle_contact(message):
         return
 
     try:
-        phone = message.contact.phone_number
+        phone = message.from_user.username
         registration_data[user_id]["phone"] = phone
         registration_data[user_id]["step"] = "confirm"
 
@@ -702,7 +706,7 @@ async def handle_contact(message):
 📋 Проверьте данные:
 Имя: {data['name']}
 Дата рождения: {data['birth']}
-Телефон: {phone}
+Контакт: {phone}
 
 Всё верно?
         """

@@ -40,15 +40,19 @@ async def yookassa_webhook(request: Request):
 
         await PaymentRepository.update_status_by_yookassa_id(yookassa_payment_id, PaymentStatus.succeeded)
 
-        await send_notification_telegram(user_id, "✅ Платеж успешно прошел. Скоро с вами свяжутся ожидайте...")
-        await notify_admins(f"Новая запись на платную консультацию. Клиент {user.username}.\n\nПерейти к записям 👇")
+        await send_notification_telegram(user_id, "Спасибо за покупку и доверие!❤️\n\n"
+                                                  "Твоя оплата успешно прошла.\n\n"
+                                                  "Я свяжусь с тобой в личных сообщениях для уточнения необходимых данных и дальнейшего оформления заказа.\n\n"
+                                                  "Если у тебя возникнут вопросы, ты всегда можешь написать мне: @mila8337.\n\n"
+                                                  "С теплом, Людмила Арчекова.❤️ ")
+        await notify_admins(f"Новая запись на платную консультацию.\nКлиент {user.username} - {user.phone_number}.\n\nПерейти к записям 👇")
 
         kb = InlineKeyboardMarkup()
-        kb.row(InlineKeyboardButton("📋 Мои консультации", callback_data="my_consultations"))
+        kb.row(InlineKeyboardButton("📋 Мои заказы", callback_data="my_consultations"))
 
         await bot.send_message(
             chat_id=user_id,
-            text="📋 Пока вы можете посмотреть свои консультации. Ожидайте ответа с вами скоро свяжутся...",
+            text="📋 Пока можешь посмотреть свои заказы.",
             reply_markup=kb
         )
 
@@ -60,11 +64,11 @@ async def yookassa_webhook(request: Request):
         await send_notification_telegram(user_id, "❌ Платеж не прошел. Попробуйте снова")
 
         kb = InlineKeyboardMarkup()
-        kb.row(InlineKeyboardButton("📋 Мои консультации", callback_data="my_consultations"))
+        kb.row(InlineKeyboardButton("📋 Мои заказы", callback_data="my_consultations"))
 
         await bot.send_message(
             chat_id=user_id,
-            text="📋 Пока вы можете посмотреть свои консультации. Ожидайте ответа с вами скоро свяжутся...",
+            text="📋 Пока можешь посмотреть свои заказы.",
             reply_markup=kb
         )
     return {"status": "ok"}
