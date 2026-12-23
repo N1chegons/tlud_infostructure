@@ -9,7 +9,7 @@ from src.db import Base
 user_promocodes = Table(
     "user_promocodes",
     Base.metadata,
-    Column("user_id", ForeignKey("users.id"), primary_key=True),
+    Column("user_id", BigInteger, ForeignKey("users.id"), primary_key=True),
     Column("promocode_id", ForeignKey("promocodes.id"), primary_key=True),
 )
 
