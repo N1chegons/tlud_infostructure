@@ -8,7 +8,8 @@ from src.config import settings
 from src.db import async_session
 from src.logger_config import setup_logger
 from src.payments.models import Payment, PaymentStatus
-from src.telegram_bot.models import User, Consultation, ConsultationType, Service, SupportRequest, Promocode
+from src.telegram_bot.models import User, Consultation, ConsultationType, Service, SupportRequest, Promocode, \
+    user_promocodes
 
 logger = setup_logger('repository', 'telegram', 'repository.log')
 
@@ -369,6 +370,15 @@ class PromocodeRepository:
             return result.scalar_one_or_none()
 
     @classmethod
+    async def get_exclusive_link_by_code(cls, promo: str):
+        async with async_session() as session:
+            logger.debug(f"Получение промокода с {promo}")
+
+            query = select(Promocode).filter_by(code=promo)
+            result = await session.execute(query)
+            return result.scalar_one_or_none()
+
+    @classmethod
     async def create_exclusive_link(cls, service_id: int):
         async with async_session() as session:
             logger.debug(f"Создание ссылки для услуги {service_id}")
@@ -378,6 +388,24 @@ class PromocodeRepository:
             await session.execute(stmt)
             await session.commit()
             return link
+
+    @classmethod
+    async def get_user_promo_by_user_id(cls, user_id: int, promocode_id: int):
+        async with async_session() as session:
+            logger.debug(f"Получение пользователя {user_id} с промо {promocode_id}")
+            query = select(user_promocodes).filter_by(user_id=user_id, promocode_id=promocode_id)
+            promo = await session.execute(query)
+            return promo.scalar_one_or_none()
+
+    @classmethod
+    async def add_user_by_promo(cls, user_id: int, promocode_id: int):
+        async with async_session() as session:
+            logger.debug(f"Сохранение пользователя {user_id} с промо {promocode_id}")
+
+            stmt = insert(user_promocodes).values(user_id=user_id, promocode_id=promocode_id)
+            await session.execute(stmt)
+            await session.commit()
+
 
 class SupportRepository:
     @classmethod

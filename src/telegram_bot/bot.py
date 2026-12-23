@@ -49,16 +49,48 @@ async def show_start_menu(user: User, chat_id: int, message_id: int = None):
         await bot.edit_message_text(text=text, chat_id=chat_id, message_id=message_id, reply_markup=keyboard)
     else:
         await bot.send_message(chat_id=chat_id, text=text, reply_markup=keyboard)
-
 # start
+pending_promo = {}
+
+async def handle_promo_for_existing_user(user_id: int, promo_code: str, chat_id: int):
+    promo = await PromocodeRepository.get_exclusive_link_by_code(promo_code)
+    if not promo:
+        logger.warning(f"Промокод {promo_code} не найден")
+        await show_start_menu(await TelegramBotRepository.get_user(user_id), chat_id)
+        return
+
+    exists_promo = await PromocodeRepository.get_user_promo_by_user_id(user_id, promo_code)
+    if not exists_promo:
+        await PromocodeRepository.add_user_by_promo(user_id, promo_code)
+
+    service = await ServiceRepository.get_service_by_id(promo.service_id)
+    if service:
+        keyboard = InlineKeyboardMarkup()
+        keyboard.row(InlineKeyboardButton(text="⭐️ Перейти к предложению", callback_data=f"consult_{service.id}"))
+        await bot.send_message(chat_id=chat_id, text="Ва доступно специальное предложение\n\nПосмотрите его 👇", reply_markup=keyboard)
+    else:
+        await show_start_menu(await TelegramBotRepository.get_user(user_id), chat_id)
+
 @bot.message_handler(commands=['start'])
 async def start(message):
     user_id = message.from_user.id
     user = await TelegramBotRepository.get_user(user_id)
     logger.info(f"Пользователь {user_id} запустил бота")
 
+    # 1. Разбираем аргумент после /start (например: /start promo_of_5)
+    args = message.text.split(maxsplit=1)
+    promo_code = None
+    if len(args) > 1 and args[1].startswith('promo_'):
+        promo_code = args[1]  # например, 'promo_of_5'
+        logger.info(f"Пользователь {user_id} перешёл по промо-ссылке: {promo_code}")
+
     if not user:
         logger.info(f"Пользователь не зарегистрирован. Начало регистрации")
+
+        if promo_code:
+            pending_promo[user_id] = promo_code  # global dict: pending_promo = {}
+            logger.info(f"Промокод {promo_code} сохранён в pending для {user_id}")
+
         kb = InlineKeyboardMarkup()
         kb.add(InlineKeyboardButton(text="Пройти регистрацию", callback_data="register"))
         await bot.send_message(
@@ -68,10 +100,13 @@ async def start(message):
         )
         return
 
+    if promo_code:
+        await handle_promo_for_existing_user(user_id, promo_code, message.chat.id)
+        return
+
+    # 4. Обычный показ меню
     logger.info(f"Пользователь зарегистрирован. Показ меню")
     await show_start_menu(user, message.chat.id)
-
-
 # admin logic (без изменений)
 create_service_data = {}
 edit_service_data = {}
@@ -430,6 +465,11 @@ async def confirm(call: CallbackQuery):
                                reply_markup=ReplyKeyboardRemove())
 
         del registration_data[user_id]
+
+        if user_id in pending_promo:
+            promo_code = pending_promo.pop(user_id)
+            await handle_promo_for_existing_user(user_id, promo_code, call.message.chat.id)
+            return
 
         await show_start_menu(user, call.message.chat.id)
 
