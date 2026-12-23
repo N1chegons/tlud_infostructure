@@ -160,7 +160,7 @@ async def admin_view_paid_consultations(call: CallbackQuery):
     for idx, row in enumerate(consultations, 1):
         viewed_emoji = "🆕" if not row.is_viewed else "✅"
         text += (
-            f"{viewed_emoji} {idx}. {row.username}\n📌 {row.service_name}\n📱 {row.phone_number}\n📅 {row.date_of_birth}\n")
+            f"{viewed_emoji} {idx}. {row.username}\n📌 {row.service_name}\n📱 {Validation.format_phone_or_username(row.phone_number)}\n📅 {row.date_of_birth}\n")
     kb = InlineKeyboardMarkup()
     kb.row(InlineKeyboardButton("✅ Отметить просмотренные", callback_data="admin_mark_viewed_paid"))
     kb.row(InlineKeyboardButton("🔙 Назад", callback_data="admin_view_consultations"))
@@ -176,9 +176,9 @@ async def admin_mark_viewed(call: CallbackQuery):
             await bot.answer_callback_query(call.id, "✅ Все записи уже просмотрены!")
             await admin_view_consultations(call)
             return
-        text = "🆕 **Непросмотренные записи:**\n\n"
+        text = "🆕 Непросмотренные записи:\n\n"
         for idx, row in enumerate(unviewed, 1):
-            text += f"{idx}. {row.username}\n📱 {row.phone_number}\n📅 {row.date_of_birth}\n\n"
+            text += f"{idx}. {row.username}\n📱 {Validation.format_phone_or_username(row.phone_number)}\n📅 {row.date_of_birth}\n\n"
         text += "\nВыберите номер записи:"
         kb = InlineKeyboardMarkup()
         row = []
@@ -418,7 +418,7 @@ async def view_profile(call: CallbackQuery):
             return
         kb.add(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
         await bot.edit_message_text(
-            text=f"👤 Мой профиль\n\n🪪 Имя: {user.username}\n📱 Телефон: {user.phone_number}\n📅 Дата рождения: {user.date_of_birth}",
+            text=f"👤 Мой профиль\n\n🪪 Имя: {user.username}\n📅 Дата рождения: {user.date_of_birth}\n📱 Контакт: @{user.phone_number}",
             chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=kb
         )
     except Exception as e:
@@ -667,7 +667,7 @@ async def handle_text(message):
 
         # ✅ ПОКАЗЫВАЕМ КНОПКУ ЗАПРОСА КОНТАКТА
         kb = ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
-        kb.add(KeyboardButton(text="📱 Поделиться номером", request_contact=True))
+        kb.add(KeyboardButton(text="📱 Поделиться контактом", request_contact=True))
         await bot.send_message(
             chat_id=user_id,
             text="📱 Отлично! Теперь поделись своим контактом, чтобы с тобой можно было связаться, нажав на кнопку ниже:",
@@ -689,7 +689,7 @@ async def handle_contact(message):
         return
 
     try:
-        phone = message.from_user.username
+        phone = message.from_user.username if message.from_user.username else message.contact.phone_number
         registration_data[user_id]["phone"] = phone
         registration_data[user_id]["step"] = "confirm"
 

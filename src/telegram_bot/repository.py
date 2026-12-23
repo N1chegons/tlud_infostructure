@@ -458,3 +458,13 @@ class Validation:
     def validate_phone(cls, phone: str) -> bool:
         return bool(re.fullmatch(r"\+7\d{10}", phone))
 
+    @classmethod
+    def format_phone_or_username(cls, value: str) -> str:
+        if not value:
+            return "Не указан"
+
+        if re.match(r'^[\d\s\+\-\(\)]+$', value.strip()):
+            return value.strip()
+
+        username = value.strip()
+        return f'<a href="https://t.me/{username}">{username}</a>'
