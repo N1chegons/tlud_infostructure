@@ -1,10 +1,17 @@
 import datetime
 import enum
 
-from sqlalchemy import BigInteger, text, ForeignKey
+from sqlalchemy import BigInteger, text, ForeignKey, Table, Column
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.db import Base
+
+user_promocodes = Table(
+    "user_promocodes",
+    Base.metadata,
+    Column("user_id", ForeignKey("users.id"), primary_key=True),
+    Column("promocode_id", ForeignKey("promocodes.id"), primary_key=True),
+)
 
 class ConsultationType(enum.Enum):
     PAID = "paid"
@@ -27,6 +34,11 @@ class User(Base):
     )
 
     consultations: Mapped[list["Consultation"]] = relationship(back_populates="user")
+    promocodes: Mapped[list["Promocode"]] = relationship(
+        secondary=user_promocodes,
+        back_populates="users"
+    )
+
 
 class Consultation(Base):
     __tablename__ = "consultations"
@@ -55,6 +67,7 @@ class Service(Base):
     price: Mapped[float] = mapped_column(nullable=True, default=0.0)
     is_canceled: Mapped[bool] = mapped_column(default=False)
     is_donat: Mapped[bool] = mapped_column(default=False, nullable=True)
+    is_exclusive: Mapped[bool] = mapped_column(default=False, nullable=True)
 
     created_at: Mapped[datetime.datetime] = mapped_column(
         server_default=text("TIMEZONE('utc', now())")
@@ -73,3 +86,20 @@ class SupportRequest(Base):
     resolved_at: Mapped[datetime.datetime] = mapped_column(nullable=True)
 
     user: Mapped["User"] = relationship()
+
+class Promocode(Base):
+    __tablename__ = "promocodes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str]
+    service_id: Mapped[int] = mapped_column(ForeignKey("services.id"), nullable=True)
+
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        server_default=text("TIMEZONE('utc', now())")
+    )
+    users: Mapped[list["User"]] = relationship(
+        secondary=user_promocodes,
+        back_populates="promocodes"
+    )
+
+

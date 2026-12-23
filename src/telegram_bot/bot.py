@@ -164,7 +164,7 @@ async def admin_view_paid_consultations(call: CallbackQuery):
     kb = InlineKeyboardMarkup()
     kb.row(InlineKeyboardButton("✅ Отметить просмотренные", callback_data="admin_mark_viewed_paid"))
     kb.row(InlineKeyboardButton("🔙 Назад", callback_data="admin_view_consultations"))
-    await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id, text=text, reply_markup=kb)
+    await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id, text=text, reply_markup=kb, parse_mode="HTML")
 
 
 @bot.callback_query_handler(func=lambda call: call.data == "admin_mark_viewed_paid")
@@ -189,7 +189,7 @@ async def admin_mark_viewed(call: CallbackQuery):
                 row = []
         if row: kb.row(*row)
         kb.add(InlineKeyboardButton("🔙 Назад", callback_data="admin_view_consultations"))
-        await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id, text=text, reply_markup=kb)
+        await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id, text=text, reply_markup=kb, parse_mode="HTML")
     except Exception as e:
         logger.error(f"Ошибка у админа {user_id}: {str(e)}")
         await bot.answer_callback_query(call.id, text="❌ Ошибка", show_alert=True)
@@ -215,9 +215,10 @@ async def create_service(call: CallbackQuery):
         create_service_data[user_id] = {}
         kb = InlineKeyboardMarkup()
         kb.row(InlineKeyboardButton("📌 Обычная", callback_data="service_type_normal"),
-               InlineKeyboardButton("🎯 Донат", callback_data="service_type_donat"))
+               InlineKeyboardButton("🧭 Спец. предложение", callback_data="service_type_exclusive"),
+        InlineKeyboardButton("🎯 Донат", callback_data="service_type_donat"))
         await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id,
-                                    text="✏️ Выберите тип консультации:", reply_markup=kb)
+                                    text="✏️ Выберите тип продукта или услуги:", reply_markup=kb)
     except Exception as e:
         logger.error(f"Ошибка у админа {user_id}: {str(e)}")
         await bot.answer_callback_query(call.id, text="❌ Ошибка", show_alert=True)
@@ -228,9 +229,10 @@ async def service_type_choice(call: CallbackQuery):
     user_id = call.from_user.id
     service_type = call.data.split("_")[-1]
     create_service_data[user_id]["is_donat"] = (service_type == "donat")
+    create_service_data[user_id]["is_exclusive"] = (service_type == "exclusive")
     create_service_data[user_id]["step"] = "name"
     await bot.edit_message_text(chat_id=user_id, message_id=call.message.message_id,
-                                text="✏️ Введите название консультации:")
+                                text="✏️ Введите название продукта:")
 
 
 @bot.callback_query_handler(func=lambda call: call.data == "admin_delete_service")
@@ -279,7 +281,7 @@ async def confirm_create_service(call: CallbackQuery):
             return
         await ServiceRepository.create_service(
             name=data["name"], price=data["price"], description=data["description"],
-            is_donat=data.get("is_donat", False)
+            is_donat=data.get("is_donat", False), is_exclusive=data.get("is_exclusive", False)
         )
         del create_service_data[user_id]
         await bot.answer_callback_query(call.id, text="✅ Консультация создана!")
@@ -590,7 +592,7 @@ async def handle_create_service_text(message):
             data["price"] = 0
             await show_create_service_confirm(user_id)
         else:
-            await bot.send_message(chat_id=user_id, text="💰 Введите цену консультации (Пример: 3000):")
+            await bot.send_message(chat_id=user_id, text="💰 Введите цену продукту или услуге (Пример: 3000):")
     elif step == "price":
         try:
             price = float(message.text.strip())
