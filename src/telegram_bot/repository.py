@@ -467,4 +467,4 @@ class Validation:
             return value.strip()
 
         username = value.strip()
-        return f'<a href="https://t.me/{username}">{username}</a>'
+        return f'[{username}](https://t.me/{username})'
