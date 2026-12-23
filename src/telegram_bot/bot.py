@@ -419,7 +419,7 @@ async def view_profile(call: CallbackQuery):
         kb.add(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
         await bot.edit_message_text(
             text=f"👤 Мой профиль\n\n🪪 Имя: {user.username}\n📅 Дата рождения: {user.date_of_birth}\n📱 Контакт: {Validation.format_phone_or_username(user.phone_number)}",
-            chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=kb
+            chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=kb, parse_mode="HTML"
         )
     except Exception as e:
         logger.error(f"Ошибка профиля {user_id}: {e}")
