@@ -7,7 +7,7 @@ from sqlalchemy.orm import joinedload
 from src.db import async_session
 from src.logger_config import setup_logger
 from src.payments.models import Payment, PaymentStatus
-from src.telegram_bot.models import User, Consultation, ConsultationType, Service, SupportRequest
+from src.telegram_bot.models import User, Consultation, ConsultationType, Service, SupportRequest, Promocode
 
 logger = setup_logger('repository', 'telegram', 'repository.log')
 
@@ -357,6 +357,27 @@ class StatisticsAdmin:
             result = await session.execute(select(func.count()).select_from(User))
             return result.scalar()
 
+class PromocodeRepository:
+    @classmethod
+    async def get_exclusive_link_by_service_id(cls, service_id: int):
+        async with async_session as session:
+            logger.debug(f"Получение ссылки для услуги {service_id}")
+
+            query = select(Promocode).filter_by(service_id=service_id)
+            result = await session.execute(query)
+            return result.scalar_one_or_none()
+
+    @classmethod
+    async def create_exclusive_link(cls, service_id: int):
+        async with async_session as session:
+            logger.debug(f"Создание ссылки для услуги {service_id}")
+
+            code = f"https://t.me/psylogic_cifr_bot?start=promo_by_{service_id}"
+            stmt = insert(Promocode).values(code=code, service_id=service_id)
+            await session.execute(stmt)
+            await session.commit()
+            return code
+
 class SupportRepository:
     @classmethod
     async def create(cls, user_id: int, message: str) -> SupportRequest:
@@ -474,6 +495,7 @@ class Validation:
         if not value:
             return "Не указан"
 
+        # noinspection RegExpRedundantEscape
         if re.match(r'^[\d\s\+\-\(\)]+$', value.strip()):
             return value.strip()
 
