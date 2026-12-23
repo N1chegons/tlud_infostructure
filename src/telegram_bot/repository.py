@@ -360,7 +360,7 @@ class StatisticsAdmin:
 class PromocodeRepository:
     @classmethod
     async def get_exclusive_link_by_service_id(cls, service_id: int):
-        async with async_session as session:
+        async with async_session() as session:
             logger.debug(f"Получение ссылки для услуги {service_id}")
 
             query = select(Promocode).filter_by(service_id=service_id)
@@ -369,7 +369,7 @@ class PromocodeRepository:
 
     @classmethod
     async def create_exclusive_link(cls, service_id: int):
-        async with async_session as session:
+        async with async_session() as session:
             logger.debug(f"Создание ссылки для услуги {service_id}")
 
             code = f"https://t.me/psylogic_cifr_bot?start=promo_by_{service_id}"
