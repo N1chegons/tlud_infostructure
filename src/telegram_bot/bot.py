@@ -301,8 +301,9 @@ async def admin_delete_service_confirm(call: CallbackQuery):
     user_id = call.from_user.id
     try:
         kb = InlineKeyboardMarkup()
-        link = await PromocodeRepository.get_exclusive_link_by_service_id(service_id)
-        if not link:
+        links = await PromocodeRepository.get_exclusive_link_by_service_id(service_id)
+        link = links.code
+        if not links:
             link = await PromocodeRepository.create_exclusive_link(service_id)
 
         kb.row(InlineKeyboardButton("🔙 Назад", callback_data="admin_get_exclusive_link"))
