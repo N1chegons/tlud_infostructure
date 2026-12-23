@@ -364,7 +364,7 @@ async def register(call: CallbackQuery):
     await bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
                                 text="Давай пройдем небольшую регистрацию!")
     await bot.send_message(chat_id=call.message.chat.id,
-                           text="✏️ Для начала, как тебя зовут?\n(Введите имя используя латиницу, пример: Ivan)")
+                           text="✏️ Для начала, как тебя зовут?\n(Введите имя используя латиницу(английские буквы), пример: Ivan)")
 
 
 @bot.callback_query_handler(func=lambda call: call.data == "confirm")
@@ -380,19 +380,15 @@ async def confirm(call: CallbackQuery):
     try:
         logger.info(f"Регистрация для пользователя TG_ID {user_id}")
 
-        # ✅ 1. Создаем пользователя (метод возвращает ID)
         await TelegramBotRepository.register_user(user_id, data["name"], data["birth"], data["phone"])
 
-        # ✅ 2. ЗАНОВО БЕРЕМ ОБЪЕКТ ПОЛЬЗОВАТЕЛЯ ИЗ БД
         user = await TelegramBotRepository.get_user(user_id)
 
-        # Удаляем Reply-клавиатуру с телефоном
         await bot.send_message(chat_id=user_id, text="✅ Регистрация успешно завершена!",
                                reply_markup=ReplyKeyboardRemove())
 
         del registration_data[user_id]
 
-        # ✅ 3. ПЕРЕХОДИМ В МЕНЮ С ОБЪЕКТОМ USER
         await show_start_menu(user, call.message.chat.id)
 
     except Exception as e:
@@ -632,7 +628,6 @@ async def handle_donate_amount(message):
 async def handle_text(message):
     user_id = message.from_user.id
 
-    # Поддержка
     if user_id in registration_data and registration_data[user_id].get("mode") == "support":
         text = message.text
         if not text:
@@ -651,7 +646,6 @@ async def handle_text(message):
 
     step = registration_data[user_id]["step"]
 
-    # Шаг 1: Имя
     if step == "name":
         name = message.text.strip()
         if not Validation.validate_name(name):
@@ -662,7 +656,6 @@ async def handle_text(message):
         await bot.send_message(chat_id=user_id,
                                text="📅 Теперь дату рождения, в формате ДД.ММ.ГГГГ (Пример: 31.01.2000):")
 
-    # Шаг 2: Дата рождения
     elif step == "birth":
         birth = message.text.strip()
         if not Validation.validate_date(birth):
@@ -677,14 +670,13 @@ async def handle_text(message):
         kb.add(KeyboardButton(text="📱 Поделиться номером", request_contact=True))
         await bot.send_message(
             chat_id=user_id,
-            text="📱 Отлично! Теперь поделись своим номером, нажав на кнопку ниже:",
+            text="📱 Отлично! Теперь поделись своим контактом, чтобы с тобой можно было связаться, нажав на кнопку ниже:",
             reply_markup=kb
         )
 
-    # Шаг 3 (Текст не должен сюда попадать, но на всякий случай)
     elif step == "phone_wait":
         await bot.send_message(chat_id=user_id,
-                               text="❌ Пожалуйста, нажмите на кнопку «Поделиться номером», чтобы продолжить.")
+                               text="❌ Пожалуйста, нажмите на кнопку «Поделиться контактом», чтобы продолжить.")
 
 
 # ✅ ХЕНДЛЕР ДЛЯ ПРИЕМА КОНТАКТА
@@ -706,7 +698,6 @@ async def handle_contact(message):
 📋 Проверьте данные:
 Имя: {data['name']}
 Дата рождения: {data['birth']}
-Контакт: {phone}
 
 Всё верно?
         """
