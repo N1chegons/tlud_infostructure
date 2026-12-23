@@ -59,9 +59,9 @@ async def handle_promo_for_existing_user(user_id: int, promo_code: str, chat_id:
         await show_start_menu(await TelegramBotRepository.get_user(user_id), chat_id)
         return
 
-    exists_promo = await PromocodeRepository.get_user_promo_by_user_id(user_id, promo_code)
+    exists_promo = await PromocodeRepository.get_user_promo_by_user_id(user_id, promo.id)
     if not exists_promo:
-        await PromocodeRepository.add_user_by_promo(user_id, promo_code)
+        await PromocodeRepository.add_user_by_promo(user_id, promo.id)
 
     service = await ServiceRepository.get_service_by_id(promo.service_id)
     if service:
