@@ -390,7 +390,7 @@ class PromocodeRepository:
             return link
 
     @classmethod
-    async def get_user_promo_by_user_id(cls, user_id: int, promocode_id: int):
+    async def get_user_promo_by_user_id(cls, user_id: int, promocode_id: str):
         async with async_session() as session:
             logger.debug(f"Получение пользователя {user_id} с промо {promocode_id}")
             query = select(user_promocodes).filter_by(user_id=user_id, promocode_id=promocode_id)
