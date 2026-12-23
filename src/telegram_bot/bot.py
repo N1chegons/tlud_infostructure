@@ -441,7 +441,7 @@ async def register(call: CallbackQuery):
     await bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id,
                                 text="Давай пройдем небольшую регистрацию!")
     await bot.send_message(chat_id=call.message.chat.id,
-                           text="✏️ Для начала, как тебя зовут?\n(Введите имя используя латиницу(английские буквы), пример: Ivan)")
+                           text="✏️ Для начала, как тебя зовут?")
 
 
 @bot.callback_query_handler(func=lambda call: call.data == "confirm")
@@ -730,9 +730,6 @@ async def handle_text(message):
 
     if step == "name":
         name = message.text.strip()
-        if not Validation.validate_name(name):
-            await bot.send_message(chat_id=user_id, text="❌ Имя должно быть на латинице, без пробелов. Пример: Ivan")
-            return
         registration_data[user_id]["name"] = message.text
         registration_data[user_id]["step"] = "birth"
         await bot.send_message(chat_id=user_id,

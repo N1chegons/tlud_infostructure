@@ -398,7 +398,7 @@ class PromocodeRepository:
             return promo.scalar_one_or_none()
 
     @classmethod
-    async def add_user_by_promo(cls, user_id: int, promocode_id: int):
+    async def add_user_by_promo(cls, user_id: int, promocode_id: str):
         async with async_session() as session:
             logger.debug(f"Сохранение пользователя {user_id} с промо {promocode_id}")
 
