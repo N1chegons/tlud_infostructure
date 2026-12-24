@@ -227,8 +227,8 @@ class ServiceRepository:
             regular_query = (
                 select(Service)
                 .filter(
-                    Service.is_canceled == False,
-                    Service.is_exclusive == False
+                    or_(Service.is_canceled.is_(False), Service.is_canceled.is_(None)),
+                    or_(Service.is_exclusive.is_(False), Service.is_exclusive.is_(None))
                 )
                 .order_by(Service.price.asc())
             )
