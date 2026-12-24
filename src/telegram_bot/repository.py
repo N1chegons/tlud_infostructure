@@ -239,9 +239,9 @@ class ServiceRepository:
             exclusive_query = (
                 select(Service)
                 .join(Promocode, Promocode.service_id == Service.id)
-                .join(user_promocodes, user_promocodes.с.promocode_id == Promocode.id)
+                .join(user_promocodes, user_promocodes.promocode_id == Promocode.id)
                 .filter(
-                    user_promocodes.с.user_id == user_id,
+                    user_promocodes.user_id == user_id,
                     Service.is_canceled == False,
                     Service.is_exclusive == True
                 )
