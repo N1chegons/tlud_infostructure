@@ -68,7 +68,7 @@ async def handle_promo_for_existing_user(user_id: int, promo_code: str, chat_id:
     if service:
         keyboard = InlineKeyboardMarkup()
         keyboard.row(InlineKeyboardButton(text="⭐️ Перейти к предложению", callback_data=f"consult_{service.id}"))
-        await bot.send_message(chat_id=chat_id, text="Ва доступно специальное предложение\n\nПосмотрите его 👇", reply_markup=keyboard)
+        await bot.send_message(chat_id=chat_id, text="Вам доступно специальное предложение\n\nПосмотрите его 👇", reply_markup=keyboard)
     else:
         await show_start_menu(await TelegramBotRepository.get_user(user_id), chat_id)
 
@@ -461,7 +461,7 @@ async def confirm(call: CallbackQuery):
 
         user = await TelegramBotRepository.get_user(user_id)
 
-        await bot.send_message(chat_id=user_id, text="✅ Регистрация успешно завершена!",
+        await bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id, text="✅ Регистрация успешно завершена!",
                                reply_markup=ReplyKeyboardRemove())
 
         del registration_data[user_id]
