@@ -54,14 +54,15 @@ pending_promo = {}
 
 async def handle_promo_for_existing_user(user_id: int, promo_code: str, chat_id: int):
     promo = await PromocodeRepository.get_exclusive_link_by_code(promo_code)
+    user = await TelegramBotRepository.get_user(user_id)
     if not promo:
         logger.warning(f"Промокод {promo_code} не найден")
-        await show_start_menu(await TelegramBotRepository.get_user(user_id), chat_id)
+        await show_start_menu(user.id, chat_id)
         return
 
-    exists_promo = await PromocodeRepository.get_user_promo_by_user_id(user_id, promo.id)
+    exists_promo = await PromocodeRepository.get_user_promo_by_user_id(user.id, promo.id)
     if not exists_promo:
-        await PromocodeRepository.add_user_by_promo(user_id, promo.id)
+        await PromocodeRepository.add_user_by_promo(user.id, promo.id)
 
     service = await ServiceRepository.get_service_by_id(promo.service_id)
     if service:
@@ -88,7 +89,7 @@ async def start(message):
         logger.info(f"Пользователь не зарегистрирован. Начало регистрации")
 
         if promo_code:
-            pending_promo[user_id] = promo_code  # global dict: pending_promo = {}
+            pending_promo[user_id] = promo_code
             logger.info(f"Промокод {promo_code} сохранён в pending для {user_id}")
 
         kb = InlineKeyboardMarkup()
