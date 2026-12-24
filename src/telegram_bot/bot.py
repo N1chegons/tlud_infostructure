@@ -275,7 +275,7 @@ async def service_type_choice(call: CallbackQuery):
 @bot.callback_query_handler(func=lambda call: call.data == "admin_delete_service")
 async def admin_delete_service_list(call: CallbackQuery):
     user_id = call.from_user.id
-    services = await ServiceRepository.get_services_list()
+    services = await ServiceRepository.get_services_list_by_admin()
     if not services:
         await bot.answer_callback_query(call.id, text="😕 Нет услуг для удаления", show_alert=True)
         return
