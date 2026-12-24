@@ -698,7 +698,10 @@ async def handle_create_service_text(message):
         await bot.send_message(chat_id=user_id, text="📝 Введите описание (или «-», чтобы пропустить):")
     elif step == "desc":
         desc = message.text.strip()
-        data["description"] = None if desc == "-" else desc
+        desc_clean = None if desc == "-" else desc
+        if data.get("is_exclusive"):
+            desc_clean = f"🎁 {desc_clean}" if desc_clean else "🎁"
+        data["description"] = desc_clean
         data["step"] = "price"
         if data.get("is_donat"):
             data["price"] = 0
