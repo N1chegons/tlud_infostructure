@@ -92,20 +92,19 @@ async def start(message):
             pending_promo[user_id] = promo_code
             logger.info(f"Промокод {promo_code} сохранён в pending для {user_id}")
 
-        kb = InlineKeyboardMarkup()
-        kb.add(InlineKeyboardButton(text="Пройти регистрацию", callback_data="register"))
-        await bot.send_message(
-            chat_id=message.chat.id,
-            text="Привет! 🙌\nЯ цифровой психолог. Давай сначала познакомимся.\n\nНажми кнопку ниже, чтобы начать регистрацию 👇",
-            reply_markup=kb
-        )
-        return
+            kb = InlineKeyboardMarkup()
+            kb.add(InlineKeyboardButton(text="Пройти регистрацию", callback_data="register"))
+            await bot.send_message(
+                chat_id=message.chat.id,
+                text="Привет!❤️Добро пожаловать в пространство Людмилы Арчековой!\n\nДавай познакомимся, чтобы в дальнейшем было удобно оформлять твои заказы.\n\nНажми кнопку ниже, чтобы продолжить. 👇",
+                reply_markup=kb
+            )
+            return
 
     if promo_code:
         await handle_promo_for_existing_user(user_id, promo_code, message.chat.id)
         return
 
-    # 4. Обычный показ меню
     logger.info(f"Пользователь зарегистрирован. Показ меню")
     await show_start_menu(user, message.chat.id)
 # admin logic (без изменений)
@@ -496,14 +495,20 @@ async def view_profile(call: CallbackQuery):
     try:
         kb = InlineKeyboardMarkup()
         if not user:
-            await bot.edit_message_text(text="❌ Вы не зарегистрированы. /start", chat_id=call.message.chat.id,
-                                        message_id=call.message.message_id)
-            return
-        kb.add(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
-        await bot.edit_message_text(
-            text=f"👤 Мой профиль\n\n🪪 Имя: {user.username}\n📅 Дата рождения: {user.date_of_birth}\n📱 Контакт: {Validation.format_phone_or_username(user.phone_number)}",
-            chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=kb, parse_mode="HTML"
-        )
+            logger.info(f"Пользователь не зарегистрирован. Начало регистрации")
+
+            kb.add(InlineKeyboardButton(text="Пройти регистрацию", callback_data="register"))
+            await bot.send_message(
+                chat_id=call.message.chat.id,
+                text="Привет!❤️Добро пожаловать в пространство Людмилы Арчековой!\n\nДавай познакомимся, чтобы в дальнейшем было удобно оформлять твои заказы.\n\nНажми кнопку ниже, чтобы продолжить. 👇",
+                reply_markup=kb
+            )
+        else:
+            kb.add(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
+            await bot.edit_message_text(
+                text=f"👤 Мой профиль\n\n🪪 Имя: {user.username}\n📅 Дата рождения: {user.date_of_birth}\n📱 Контакт: {Validation.format_phone_or_username(user.phone_number)}",
+                chat_id=call.message.chat.id, message_id=call.message.message_id, reply_markup=kb, parse_mode="HTML"
+            )
     except Exception as e:
         logger.error(f"Ошибка профиля {user_id}: {e}")
         await bot.answer_callback_query(call.id, text="❌ Ошибка", show_alert=True)
@@ -516,20 +521,26 @@ async def view_my_consultation(call: CallbackQuery):
     try:
         kb = InlineKeyboardMarkup()
         if not user:
-            await bot.edit_message_text(text="❌ Вы не зарегистрированы. /start", chat_id=call.message.chat.id,
-                                        message_id=call.message.message_id)
-            return
-        kb.add(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
-        consultations = await ConsultationRepository.get_consultation_list_by_user(user.id)
-        if not consultations:
-            text = "📭 У вас пока нет заказов."
+            logger.info(f"Пользователь не зарегистрирован. Начало регистрации")
+
+            kb.add(InlineKeyboardButton(text="Пройти регистрацию", callback_data="register"))
+            await bot.send_message(
+                chat_id=call.message.chat.id,
+                text="Привет!❤️Добро пожаловать в пространство Людмилы Арчековой!\n\nДавай познакомимся, чтобы в дальнейшем было удобно оформлять твои заказы.\n\nНажми кнопку ниже, чтобы продолжить. 👇",
+                reply_markup=kb
+            )
         else:
-            text = "📋 Мои заказы:\n\n"
-            for idx, row in enumerate(consultations, 1):
-                viewed_emoji = "⏳ - В процессе..." if not row.is_viewed else "✅ - Пройдена"
-                created_date = row.created_at.strftime("%d.%m.%Y") if row.created_at else "—"
-                text += f"{idx}. {row.service_name}\n📌 Статус записи: {viewed_emoji}\n📅 Дата записи: {created_date}\n\n"
-        await bot.edit_message_text(text=text, chat_id=call.message.chat.id, message_id=call.message.message_id,
+            kb.add(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
+            consultations = await ConsultationRepository.get_consultation_list_by_user(user.id)
+            if not consultations:
+                text = "📭 У вас пока нет заказов."
+            else:
+                text = "📋 Мои заказы:\n\n"
+                for idx, row in enumerate(consultations, 1):
+                    viewed_emoji = "⏳ - В процессе..." if not row.is_viewed else "✅ - Пройдена"
+                    created_date = row.created_at.strftime("%d.%m.%Y") if row.created_at else "—"
+                    text += f"{idx}. {row.service_name}\n📌 Статус записи: {viewed_emoji}\n📅 Дата записи: {created_date}\n\n"
+            await bot.edit_message_text(text=text, chat_id=call.message.chat.id, message_id=call.message.message_id,
                                     reply_markup=kb)
     except Exception as e:
         logger.error(f"Ошибка записей {user_id}: {e}")
@@ -585,17 +596,27 @@ async def process_payment(call: CallbackQuery):
     user_id = call.from_user.id
     user = await TelegramBotRepository.get_user(user_id)
     try:
-        service = await ServiceRepository.get_service_by_id(service_id)
-        link = await PaymentRepository.create_payment_link(amount=service.price,
-                                                           desc=f"Оплата консультации: {service.name}", user_id=user_id,
-                                                           service_id=service_id)
-        await PaymentRepository.save_payment(amount=service.price, user_id=user.id, service_id=service_id,
-                                             payment_id=link['payment_id'])
         kb = InlineKeyboardMarkup()
-        kb.row(InlineKeyboardButton("💳 Перейти к оплате", url=link['payment_link']))
-        await bot.send_message(chat_id=user_id,
-                               text=f"💳 Оплата консультации «{service.name}»\n\nСумма: {service.price} ₽",
-                               reply_markup=kb)
+        if not user:
+            logger.info(f"Пользователь не зарегистрирован. Начало регистрации")
+
+            kb.add(InlineKeyboardButton(text="Пройти регистрацию", callback_data="register"))
+            await bot.send_message(
+                chat_id=call.message.chat.id,
+                text="Привет!❤️Добро пожаловать в пространство Людмилы Арчековой!\n\nДавай познакомимся, чтобы в дальнейшем было удобно оформлять твои заказы.\n\nНажми кнопку ниже, чтобы продолжить. 👇",
+                reply_markup=kb
+            )
+        else:
+            service = await ServiceRepository.get_service_by_id(service_id)
+            link = await PaymentRepository.create_payment_link(amount=service.price,
+                                                               desc=f"Оплата консультации: {service.name}", user_id=user_id,
+                                                               service_id=service_id)
+            await PaymentRepository.save_payment(amount=service.price, user_id=user.id, service_id=service_id,
+                                                 payment_id=link['payment_id'])
+            kb.row(InlineKeyboardButton("💳 Перейти к оплате", url=link['payment_link']))
+            await bot.send_message(chat_id=user_id,
+                                   text=f"💳 Оплата консультации «{service.name}»\n\nСумма: {service.price} ₽",
+                                   reply_markup=kb)
     except Exception as e:
         logger.error(f"Ошибка оплаты: {e}")
         await bot.answer_callback_query(call.id, text="❌ Ошибка", show_alert=True)
@@ -688,21 +709,33 @@ async def handle_create_service_text(message):
         "step") == "donate_amount")
 async def handle_donate_amount(message):
     user_id = message.from_user.id
+    user = await TelegramBotRepository.get_user(user_id)
     try:
-        amount = float(message.text.strip())
-        service_id = registration_data[user_id]["service_id"]
-        service = await ServiceRepository.get_service_by_id(service_id)
-        user = await TelegramBotRepository.get_user(user_id)
+        if not user:
+            kb = InlineKeyboardMarkup()
+            logger.info(f"Пользователь не зарегистрирован. Начало регистрации")
 
-        link = await PaymentRepository.create_payment_link(amount=amount, desc=f"Оплата консультации: {service.name}",
-                                                           user_id=user_id, service_id=service_id)
-        await PaymentRepository.save_payment(amount=amount, user_id=user.id, service_id=service_id,
-                                             payment_id=link['payment_id'])
+            kb.add(InlineKeyboardButton(text="Пройти регистрацию", callback_data="register"))
+            await bot.send_message(
+                chat_id=user_id,
+                text="Привет!❤️Добро пожаловать в пространство Людмилы Арчековой!\n\nДавай познакомимся, чтобы в дальнейшем было удобно оформлять твои заказы.\n\nНажми кнопку ниже, чтобы продолжить. 👇",
+                reply_markup=kb
+            )
+        else:
+            amount = float(message.text.strip())
+            service_id = registration_data[user_id]["service_id"]
+            service = await ServiceRepository.get_service_by_id(service_id)
+            user = await TelegramBotRepository.get_user(user_id)
 
-        kb = InlineKeyboardMarkup()
-        kb.row(InlineKeyboardButton("💳 Перейти к оплате", url=link['payment_link']))
-        await bot.send_message(user_id, f"💳 Оплата консультации «{service.name}»\n\nСумма: {amount} ₽", reply_markup=kb)
-        registration_data[user_id]["step"] = None
+            link = await PaymentRepository.create_payment_link(amount=amount, desc=f"Оплата консультации: {service.name}",
+                                                               user_id=user_id, service_id=service_id)
+            await PaymentRepository.save_payment(amount=amount, user_id=user.id, service_id=service_id,
+                                                 payment_id=link['payment_id'])
+
+            kb = InlineKeyboardMarkup()
+            kb.row(InlineKeyboardButton("💳 Перейти к оплате", url=link['payment_link']))
+            await bot.send_message(user_id, f"💳 Оплата консультации «{service.name}»\n\nСумма: {amount} ₽", reply_markup=kb)
+            registration_data[user_id]["step"] = None
     except ValueError:
         await bot.send_message(user_id, "❌ Неверный формат. Введите число:")
 
