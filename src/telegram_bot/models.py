@@ -6,12 +6,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.db import Base
 
-user_promocodes = Table(
-    "user_promocodes",
-    Base.metadata,
-    Column("user_id", BigInteger, ForeignKey("users.id"), primary_key=True),
-    Column("promocode_id", ForeignKey("promocodes.id"), primary_key=True),
-)
+class UserPromocode(Base):
+    __tablename__ = "user_promocodes"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    promocode_id: Mapped[int] = mapped_column(ForeignKey("promocodes.id"), primary_key=True)
 
 class ConsultationType(enum.Enum):
     PAID = "paid"
@@ -35,7 +34,7 @@ class User(Base):
 
     consultations: Mapped[list["Consultation"]] = relationship(back_populates="user")
     promocodes: Mapped[list["Promocode"]] = relationship(
-        secondary=user_promocodes,
+        secondary="user_promocodes",
         back_populates="users"
     )
 
@@ -99,7 +98,7 @@ class Promocode(Base):
         server_default=text("TIMEZONE('utc', now())")
     )
     users: Mapped[list["User"]] = relationship(
-        secondary=user_promocodes,
+        secondary="user_promocodes",
         back_populates="promocodes"
     )
 

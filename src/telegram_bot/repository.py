@@ -8,7 +8,7 @@ from src.config import settings
 from src.db import async_session
 from src.logger_config import setup_logger
 from src.payments.models import Payment, PaymentStatus
-from src.telegram_bot.models import User, Consultation, ConsultationType, Service, SupportRequest, Promocode, user_promocodes
+from src.telegram_bot.models import User, Consultation, ConsultationType, Service, SupportRequest, Promocode, UserPromocode
 
 logger = setup_logger('repository', 'telegram', 'repository.log')
 
@@ -238,9 +238,9 @@ class ServiceRepository:
             exclusive_query = (
                 select(Service)
                 .join(Promocode, Promocode.service_id == Service.id)
-                .join("user_promocodes", user_promocodes.с.promocode_id == Promocode.id)
+                .join(UserPromocode, UserPromocode.promocode_id == Promocode.id)
                 .filter(
-                    user_promocodes.с.user_id == user_id,
+                    UserPromocode.user_id == user_id,
                     Service.is_canceled == False,
                     Service.is_exclusive == True
                 )
@@ -414,7 +414,7 @@ class PromocodeRepository:
     async def get_user_promo_by_user_id(cls, user_id: int, promocode_id: int):
         async with async_session() as session:
             logger.debug(f"Получение пользователя {user_id} с промо {promocode_id}")
-            query = select(user_promocodes).filter_by(user_id=user_id, promocode_id=promocode_id)
+            query = select(UserPromocode).filter_by(user_id=user_id, promocode_id=promocode_id)
             promo = await session.execute(query)
             return promo.scalar_one_or_none()
 
@@ -423,7 +423,7 @@ class PromocodeRepository:
         async with async_session() as session:
             logger.debug(f"Сохранение пользователя {user_id} с промо {promocode_id}")
 
-            stmt = insert(user_promocodes).values(user_id=user_id, promocode_id=promocode_id)
+            stmt = insert(UserPromocode).values(user_id=user_id, promocode_id=promocode_id)
             await session.execute(stmt)
             await session.commit()
 
