@@ -461,7 +461,7 @@ async def confirm(call: CallbackQuery):
 
         user = await TelegramBotRepository.get_user(user_id)
 
-        await bot.edit_message_text(chat_id=call.message.chat.id, message_id=call.message.message_id, text="✅ Регистрация успешно завершена!",
+        await bot.send_message(chat_id=user_id, text="✅ Регистрация успешно завершена!",
                                reply_markup=ReplyKeyboardRemove())
 
         del registration_data[user_id]
