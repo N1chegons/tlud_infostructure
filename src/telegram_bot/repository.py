@@ -223,15 +223,37 @@ class ServiceRepository:
             return services
 
     @classmethod
-    async def get_services_list(cls):
+    async def get_services_for_user(cls, user_id: int):
         async with async_session() as session:
-            logger.debug("Получение списка платных консультаций для пользователя")
-            query = select(Service).filter_by(is_canceled=False).order_by(Service.price.asc())
+            regular_query = (
+                select(Service)
+                .filter(
+                    Service.is_canceled == False,
+                    Service.is_exclusive == False
+                )
+                .order_by(Service.price.asc())
+            )
+            regular_result = await session.execute(regular_query)
+            regular_services = regular_result.scalars().all()
 
-            result = await session.execute(query)
-            services = result.scalars().all()
+            exclusive_query = (
+                select(Service)
+                .join(Promocode, Promocode.service_id == Service.id)
+                .join(user_promocodes, user_promocodes.с.promocode_id == Promocode.id)
+                .filter(
+                    user_promocodes.с.user_id == user_id,
+                    Service.is_canceled == False,
+                    Service.is_exclusive == True
+                )
+            )
+            exclusive_result = await session.execute(exclusive_query)
+            exclusive_services = exclusive_result.scalars().all()
 
-            return services
+            all_services = {s.id: s for s in regular_services}
+            for s in exclusive_services:
+                all_services[s.id] = s
+
+            return list(all_services.values())
 
     @classmethod
     async def get_services_exclusive_list(cls):

@@ -542,7 +542,7 @@ async def view_paid_consultation(call: CallbackQuery):
     user = await TelegramBotRepository.get_user(user_id)
     try:
         kb = InlineKeyboardMarkup()
-        paid_consultations = await ServiceRepository.get_services_list()
+        paid_consultations = await ServiceRepository.get_services_for_user(user.id)
         if not paid_consultations:
             text = "😕 Платных консультаций пока нет."
         else:
