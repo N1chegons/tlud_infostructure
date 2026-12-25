@@ -564,6 +564,7 @@ async def view_paid_consultation(call: CallbackQuery):
             text = "💳 Выберите продукт или услугу:\n\n"
             for con in paid_consultations:
                 kb.row(InlineKeyboardButton(f"💬 {con.name}", callback_data=f"consult_{con.id}"))
+
         kb.row(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
         await bot.edit_message_text(text=text, chat_id=call.message.chat.id, message_id=call.message.message_id,
                                     reply_markup=kb)
