@@ -258,7 +258,10 @@ class ServiceRepository:
     async def get_services_list(cls):
         async with async_session() as session:
             logger.debug("Получение списка платных консультаций для пользователя")
-            query = select(Service).filter_by(is_canceled=False).order_by(Service.price.asc())
+            query = select(Service) .filter(
+                    or_(Service.is_canceled.is_(False), Service.is_canceled.is_(None)),
+                    or_(Service.is_exclusive.is_(False), Service.is_exclusive.is_(None))
+                ).order_by(Service.price.asc())
 
             result = await session.execute(query)
             services = result.scalars().all()
