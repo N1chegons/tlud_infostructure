@@ -554,25 +554,19 @@ async def view_paid_consultation(call: CallbackQuery):
     try:
         kb = InlineKeyboardMarkup()
         if not user:
-            logger.info(f"Пользователь не зарегистрирован. Начало регистрации")
-
-            kb.add(InlineKeyboardButton(text="Пройти регистрацию", callback_data="register"))
-            await bot.send_message(
-                chat_id=call.message.chat.id,
-                text="Привет!❤️Добро пожаловать в пространство Людмилы Арчековой!\n\nДавай познакомимся, чтобы в дальнейшем было удобно оформлять твои заказы.\n\nНажми кнопку ниже, чтобы продолжить. 👇",
-                reply_markup=kb
-            )
+            paid_consultations = await ServiceRepository.get_services_list()
         else:
             paid_consultations = await ServiceRepository.get_services_for_user(user.id)
-            if not paid_consultations:
-                text = "😕 Платных консультаций пока нет."
-            else:
-                text = "💳 Выберите продукт или услугу:\n\n"
-                for con in paid_consultations:
-                    kb.row(InlineKeyboardButton(f"💬 {con.name}", callback_data=f"consult_{con.id}"))
-            kb.row(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
-            await bot.edit_message_text(text=text, chat_id=call.message.chat.id, message_id=call.message.message_id,
-                                        reply_markup=kb)
+
+        if not paid_consultations:
+            text = "😕 Платных консультаций пока нет."
+        else:
+            text = "💳 Выберите продукт или услугу:\n\n"
+            for con in paid_consultations:
+                kb.row(InlineKeyboardButton(f"💬 {con.name}", callback_data=f"consult_{con.id}"))
+        kb.row(InlineKeyboardButton("🔙 Назад", callback_data="back_to_start"))
+        await bot.edit_message_text(text=text, chat_id=call.message.chat.id, message_id=call.message.message_id,
+                                    reply_markup=kb)
     except Exception as e:
         logger.error(f"Ошибка просмотра консультаций {user_id}: {e}")
         await bot.answer_callback_query(call.id, text="❌ Ошибка", show_alert=True)

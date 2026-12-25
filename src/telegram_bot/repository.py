@@ -255,6 +255,14 @@ class ServiceRepository:
             return list(all_services.values())
 
     @classmethod
+    async def get_services_list(cls):
+        async with async_session() as session:
+            logger.debug("Получение списка платных консультаций для пользователя")
+            query = select(Service).filter_by(is_canceled=False).order_by(Service.price.asc())
+
+            result = await session.execute(query)
+
+    @classmethod
     async def get_services_exclusive_list(cls):
         async with async_session() as session:
             logger.debug("Получение списка платных специальных консультаций для админа")
