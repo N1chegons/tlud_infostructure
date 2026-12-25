@@ -261,6 +261,7 @@ class ServiceRepository:
             query = select(Service).filter_by(is_canceled=False).order_by(Service.price.asc())
 
             result = await session.execute(query)
+            return result.all()
 
     @classmethod
     async def get_services_exclusive_list(cls):
